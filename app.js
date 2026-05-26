@@ -352,9 +352,21 @@ function getDayTotals(dateString) {
   );
 }
 
+function getFirstLogDate() {
+  const dates = Object.keys(state.logsByDate).filter((d) => (state.logsByDate[d] || []).length > 0);
+  if (!dates.length) return null;
+  return dates.reduce((min, d) => (d < min ? d : min));
+}
+
 function getDayColor(dateString) {
+  if (dateString > TODAY_KEY) return "pre-history";
+  const firstLogDate = getFirstLogDate();
+  if (firstLogDate && dateString < firstLogDate) return "pre-history";
+
+  const logs = getLogs(dateString);
+  if (!logs.length) return "empty";
+
   const totals = getDayTotals(dateString);
-  if (!getLogs(dateString).length) return "empty";
   if (totals.calories > GOAL_CALORIES) return "red";
   if (totals.protein >= GOAL_PROTEIN) return "green";
   return "blue";
@@ -600,8 +612,9 @@ function getWeekDates() {
 function renderWeekStrip() {
   refs.weekStrip.innerHTML = getWeekDates().map((date) => {
     const key = dateKey(date);
+    const isPreHistory = getDayColor(key) === "pre-history";
     return `
-      <button class="week-day-pill${key === TODAY_KEY ? " today-dot" : ""}" data-strip-day="${key}" type="button">
+      <button class="week-day-pill${key === TODAY_KEY ? " today-dot" : ""}${isPreHistory ? " pre-history" : ""}" data-strip-day="${key}" type="button"${isPreHistory ? ' tabindex="-1"' : ""}>
         ${date.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 1)}
         <strong>${date.getDate()}</strong>
       </button>
@@ -645,7 +658,7 @@ function renderMonthCalendar() {
     const key = dateKey(date);
     const color = getDayColor(key);
     cells.push(`
-      <button class="calendar-day ${color}${key === state.selectedDate ? " selected" : ""}${key === TODAY_KEY ? " today" : ""}" data-date="${key}" type="button">
+      <button class="calendar-day ${color}${key === state.selectedDate ? " selected" : ""}${key === TODAY_KEY ? " today" : ""}" data-date="${key}" type="button"${color === "pre-history" ? ' tabindex="-1"' : ""}>
         ${day}
       </button>
     `);
@@ -660,7 +673,7 @@ function renderWeekCalendar() {
     const key = dateKey(date);
     const color = getDayColor(key);
     return `
-      <button class="calendar-day ${color}${key === state.selectedDate ? " selected" : ""}${key === TODAY_KEY ? " today" : ""}" data-date="${key}" type="button">
+      <button class="calendar-day ${color}${key === state.selectedDate ? " selected" : ""}${key === TODAY_KEY ? " today" : ""}" data-date="${key}" type="button"${color === "pre-history" ? ' tabindex="-1"' : ""}>
         ${date.getDate()}
       </button>
     `;
@@ -738,14 +751,31 @@ function renderDayDetails() {
   refs.bookmarkSelectedDayButton.classList.remove("hidden");
   refs.bookmarkSelectedDayButton.textContent = primaryMeal.bookmarked ? "Bookmarked" : "Bookmark";
 
+  refs.editSelectedDayButton.classList.add("hidden");
+  refs.deleteSelectedDayButton.classList.add("hidden");
+  refs.bookmarkSelectedDayButton.classList.add("hidden");
+
   refs.detailMeals.innerHTML = meals.map((meal) => `
-    <button class="detail-meal-card" data-open-detail-meal="${meal.id}" type="button">
-      <div>
-        <strong>${meal.name}</strong>
-        <small>${meal.type} · ${formatSavedTime(meal.createdAt)}</small>
+    <div class="detail-meal-card">
+      <div class="detail-meal-header" data-open-detail-meal="${meal.id}">
+        <div>
+          <strong>${meal.name}</strong>
+          <small>${meal.type} · ${formatSavedTime(meal.createdAt)}</small>
+        </div>
+        <span>${roundNumber(meal.totals.calories)} kcal · ${roundNumber(meal.totals.protein)}g</span>
       </div>
-      <span>${roundNumber(meal.totals.calories)} kcal · ${roundNumber(meal.totals.protein)}g</span>
-    </button>
+      <div class="detail-meal-actions">
+        <button class="card-action-btn" data-edit-detail="${meal.id}" type="button" aria-label="Edit meal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="card-action-btn" data-delete-detail="${meal.id}" type="button" aria-label="Remove meal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+        <button class="card-action-btn${meal.bookmarked ? " bookmarked" : ""}" data-bookmark-detail="${meal.id}" type="button" aria-label="${meal.bookmarked ? "Remove bookmark" : "Bookmark meal"}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+    </div>
   `).join("");
 }
 
@@ -1446,7 +1476,7 @@ async function init() {
 
   refs.weekStrip.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-strip-day]");
-    if (!btn) return;
+    if (!btn || getDayColor(btn.dataset.stripDay) === "pre-history") return;
     state.selectedDate = btn.dataset.stripDay;
     saveState();
     renderAll();
@@ -1456,6 +1486,7 @@ async function init() {
     const dateBtn  = event.target.closest("[data-date]");
     const monthBtn = event.target.closest("[data-month]");
     if (dateBtn) {
+      if (getDayColor(dateBtn.dataset.date) === "pre-history") return;
       state.selectedDate = dateBtn.dataset.date;
       saveState();
       renderAll();
@@ -1469,9 +1500,39 @@ async function init() {
     }
   });
 
-  refs.detailMeals.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-open-detail-meal]");
-    if (btn) openMealModal(btn.dataset.openDetailMeal);
+  refs.detailMeals.addEventListener("click", async (event) => {
+    const openBtn     = event.target.closest("[data-open-detail-meal]");
+    const editBtn     = event.target.closest("[data-edit-detail]");
+    const delBtn      = event.target.closest("[data-delete-detail]");
+    const bookmarkBtn = event.target.closest("[data-bookmark-detail]");
+
+    if (openBtn) {
+      openMealModal(openBtn.dataset.openDetailMeal);
+    } else if (editBtn) {
+      const id = editBtn.dataset.editDetail;
+      const meal = findMealById(id);
+      if (!meal) return;
+      state.selectedDayEditingMealId = id;
+      showComposer("text", "selected");
+      refs.selectedDayTranscript.value = meal.transcript || meal.name;
+      refs.selectedDayComposer.classList.remove("hidden");
+    } else if (delBtn) {
+      const id = delBtn.dataset.deleteDetail;
+      removeMealById(id);
+      await deleteMealFromDb(id);
+      saveState();
+      renderAll();
+    } else if (bookmarkBtn) {
+      const id = bookmarkBtn.dataset.bookmarkDetail;
+      const existing = findMealById(id);
+      if (!existing) return;
+      const willBeBookmarked = !existing.bookmarked;
+      updateMealById(id, (m) => ({ ...m, bookmarked: willBeBookmarked }));
+      if (willBeBookmarked && !existing.recipe) generateAndSaveRecipe(id);
+      await syncMealToDb(id);
+      saveState();
+      renderAll();
+    }
   });
 
   refs.questionList.addEventListener("click", async (event) => {

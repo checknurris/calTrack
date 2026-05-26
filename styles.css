@@ -5,9 +5,10 @@
   --line: rgba(255, 255, 255, 0.72);
   --lilac: #c8cbff;
   --lilac-soft: #ececff;
-  --lime: #ecff71;
+  --lime: #b1ed64;
   --salmon: #ffb0b4;
   --sky: #b8dfff;
+  --yellow: #fef08a;
   --card: rgba(255, 255, 255, 0.52);
   --shadow: 0 24px 60px rgba(182, 167, 196, 0.16);
   --nav: #171718;
@@ -576,7 +577,17 @@ textarea {
 }
 
 .calendar-day.blue {
-  background: rgba(236, 255, 113, 0.82);
+  background: var(--yellow);
+}
+
+.calendar-day.pre-history {
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.week-day-pill.pre-history {
+  opacity: 0.2;
+  pointer-events: none;
 }
 
 .calendar-day.selected {
@@ -597,6 +608,35 @@ textarea {
 .calendar-day.placeholder {
   visibility: hidden;
 }
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.legend-dot.ld-green { background: var(--lime); }
+.legend-dot.ld-blue  { background: var(--yellow); }
+.legend-dot.ld-red   { background: var(--salmon); }
+.legend-dot.ld-pre   { background: rgba(180, 180, 195, 0.45); border: 1px solid rgba(150, 150, 165, 0.5); }
 
 .day-detail-card {
   margin-top: 16px;
@@ -635,26 +675,37 @@ textarea {
 }
 
 .detail-meal-card {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.detail-meal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 12px 14px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.7);
   text-align: left;
+  cursor: pointer;
 }
 
-.detail-meal-card strong,
-.detail-meal-card small,
-.detail-meal-card span {
+.detail-meal-header strong,
+.detail-meal-header small,
+.detail-meal-header span {
   display: block;
 }
 
-.detail-meal-card small {
+.detail-meal-header small {
   margin-top: 4px;
   color: var(--muted);
+}
+
+.detail-meal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .selected-day-actions {

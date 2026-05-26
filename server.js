@@ -77,6 +77,94 @@ if (db.isFirstRun()) {
   console.log(`Seeded ${SEED_DATA.length} demo meals.`);
 }
 
+const DUMMY_RANGE = [
+  { date: "2026-04-01", name: "Chicken Rice Bowl",        type: "Lunch",     cal: 1150, prot: 95,  carbs: 88,  fat: 32 },
+  { date: "2026-04-02", name: "Paneer Wrap",              type: "Lunch",     cal:  980, prot: 52,  carbs: 105, fat: 35 },
+  { date: "2026-04-03", name: "Lemon Chicken Breast",     type: "Lunch",     cal:  820, prot: 96,  carbs: 45,  fat: 22 },
+  { date: "2026-04-04", name: "Dal Rice",                 type: "Lunch",     cal: 1080, prot: 42,  carbs: 148, fat: 28 },
+  { date: "2026-04-05", name: "Chicken Tikka Bowl",       type: "Dinner",    cal: 1120, prot: 98,  carbs: 62,  fat: 38 },
+  { date: "2026-04-06", name: "Burger Combo",             type: "Dinner",    cal: 1420, prot: 52,  carbs: 135, fat: 72 },
+  { date: "2026-04-07", name: "Greek Yogurt Bowl",        type: "Breakfast", cal:  550, prot: 38,  carbs: 62,  fat: 15 },
+  { date: "2026-04-08", name: "Grilled Chicken Salad",    type: "Lunch",     cal:  720, prot: 92,  carbs: 28,  fat: 28 },
+  { date: "2026-04-09", name: "Masala Oats",              type: "Breakfast", cal:  480, prot: 22,  carbs: 72,  fat: 12 },
+  { date: "2026-04-10", name: "Chicken Breast Bowl",      type: "Lunch",     cal: 1240, prot: 104, carbs: 82,  fat: 28 },
+  { date: "2026-04-11", name: "Wrap Night",               type: "Dinner",    cal: 1190, prot: 62,  carbs: 112, fat: 44 },
+  { date: "2026-04-12", name: "Grilled Salmon",           type: "Dinner",    cal:  980, prot: 102, carbs: 38,  fat: 42 },
+  { date: "2026-04-13", name: "Pizza Night",              type: "Dinner",    cal: 1580, prot: 44,  carbs: 168, fat: 68 },
+  { date: "2026-04-14", name: "Egg White Scramble",       type: "Breakfast", cal:  380, prot: 45,  carbs: 22,  fat: 14 },
+  { date: "2026-04-15", name: "Chicken Kebab",            type: "Lunch",     cal: 1180, prot: 88,  carbs: 75,  fat: 38 },
+  { date: "2026-04-16", name: "Tofu Stir Fry",            type: "Dinner",    cal:  760, prot: 42,  carbs: 88,  fat: 28 },
+  { date: "2026-04-17", name: "Chicken Breast Bowl",      type: "Lunch",     cal: 1260, prot: 96,  carbs: 86,  fat: 30 },
+  { date: "2026-04-18", name: "Pasta Primavera",          type: "Dinner",    cal: 1380, prot: 48,  carbs: 188, fat: 44 },
+  { date: "2026-04-19", name: "Lemon Chicken Breast",     type: "Lunch",     cal:  840, prot: 94,  carbs: 46,  fat: 24 },
+  { date: "2026-04-20", name: "Curd Rice",                type: "Lunch",     cal:  680, prot: 28,  carbs: 115, fat: 18 },
+  { date: "2026-04-21", name: "Chicken Rice Bowl",        type: "Lunch",     cal: 1180, prot: 92,  carbs: 90,  fat: 34 },
+  { date: "2026-04-22", name: "Egg Bhurji Wrap",          type: "Lunch",     cal:  920, prot: 72,  carbs: 88,  fat: 32 },
+  { date: "2026-04-23", name: "Grilled Chicken Salad",    type: "Lunch",     cal:  750, prot: 94,  carbs: 30,  fat: 28 },
+  { date: "2026-04-24", name: "Burger Combo",             type: "Dinner",    cal: 1450, prot: 56,  carbs: 138, fat: 74 },
+  { date: "2026-04-25", name: "Protein Oats",             type: "Breakfast", cal:  420, prot: 28,  carbs: 55,  fat: 12 },
+  { date: "2026-04-26", name: "Chicken Tikka Bowl",       type: "Dinner",    cal: 1150, prot: 100, carbs: 64,  fat: 40 },
+  { date: "2026-04-27", name: "Paneer Tikka",             type: "Dinner",    cal: 1080, prot: 55,  carbs: 72,  fat: 62 },
+  { date: "2026-04-28", name: "Chicken Breast Bowl",      type: "Lunch",     cal: 1220, prot: 108, carbs: 80,  fat: 26 },
+  { date: "2026-04-29", name: "Pizza Night",              type: "Dinner",    cal: 1520, prot: 48,  carbs: 162, fat: 66 },
+  { date: "2026-04-30", name: "Grilled Chicken Salad",    type: "Lunch",     cal:  740, prot: 90,  carbs: 30,  fat: 26 },
+  { date: "2026-05-01", name: "Chicken Rice Bowl",        type: "Lunch",     cal: 1140, prot: 94,  carbs: 86,  fat: 32 },
+  { date: "2026-05-02", name: "Dal Rice",                 type: "Lunch",     cal: 1060, prot: 38,  carbs: 145, fat: 26 },
+  { date: "2026-05-03", name: "Egg White Scramble",       type: "Breakfast", cal:  390, prot: 46,  carbs: 22,  fat: 14 },
+  { date: "2026-05-04", name: "Grilled Salmon",           type: "Dinner",    cal:  960, prot: 98,  carbs: 38,  fat: 42 },
+  { date: "2026-05-05", name: "Wrap Night",               type: "Dinner",    cal: 1200, prot: 66,  carbs: 112, fat: 42 },
+  { date: "2026-05-06", name: "Chicken Breast Bowl",      type: "Lunch",     cal: 1230, prot: 106, carbs: 82,  fat: 28 },
+  { date: "2026-05-07", name: "Burger Combo",             type: "Dinner",    cal: 1480, prot: 54,  carbs: 140, fat: 74 },
+  { date: "2026-05-08", name: "Lemon Chicken Breast",     type: "Lunch",     cal:  860, prot: 98,  carbs: 48,  fat: 24 },
+  { date: "2026-05-09", name: "Tofu Stir Fry",            type: "Dinner",    cal:  780, prot: 44,  carbs: 88,  fat: 28 },
+  { date: "2026-05-10", name: "Chicken Tikka Bowl",       type: "Lunch",     cal: 1130, prot: 96,  carbs: 64,  fat: 38 },
+  { date: "2026-05-11", name: "Curd Rice",                type: "Lunch",     cal:  700, prot: 30,  carbs: 118, fat: 18 },
+  { date: "2026-05-12", name: "Grilled Chicken Salad",    type: "Lunch",     cal:  730, prot: 92,  carbs: 28,  fat: 28 },
+  { date: "2026-05-13", name: "Pasta Primavera",          type: "Dinner",    cal: 1420, prot: 52,  carbs: 190, fat: 46 },
+  { date: "2026-05-14", name: "Chicken Kebab",            type: "Lunch",     cal: 1160, prot: 90,  carbs: 76,  fat: 36 },
+  { date: "2026-05-15", name: "Paneer Wrap",              type: "Dinner",    cal: 1020, prot: 58,  carbs: 108, fat: 38 },
+  { date: "2026-05-16", name: "Chicken Rice Bowl",        type: "Lunch",     cal: 1170, prot: 96,  carbs: 88,  fat: 34 },
+  { date: "2026-05-17", name: "Masala Oats",              type: "Breakfast", cal:  500, prot: 24,  carbs: 74,  fat: 12 },
+  { date: "2026-05-18", name: "Grilled Salmon",           type: "Dinner",    cal: 1000, prot: 104, carbs: 40,  fat: 44 },
+  { date: "2026-05-19", name: "Burger Combo",             type: "Dinner",    cal: 1440, prot: 50,  carbs: 136, fat: 72 },
+  { date: "2026-05-20", name: "Chicken Breast Bowl",      type: "Lunch",     cal: 1250, prot: 102, carbs: 84,  fat: 28 },
+  { date: "2026-05-21", name: "Egg Bhurji Wrap",          type: "Lunch",     cal:  940, prot: 70,  carbs: 90,  fat: 34 },
+];
+
+DUMMY_RANGE.forEach(({ date, name, type, cal, prot, carbs, fat }) => {
+  const id = `dummy-${date}`;
+  if (!db.getMealById(id)) {
+    db.insertMeal({
+      id,
+      createdAt: `${date}T13:00:00+05:30`,
+      date,
+      type,
+      name,
+      transcript: "",
+      ingredients: [],
+      totals: { calories: cal, protein: prot, carbs, fat, fiber: 0 },
+      bookmarked: false,
+      followUps: []
+    });
+  }
+});
+
+const MAY22_DEMO_ID = "demo-may22";
+if (!db.getMealById(MAY22_DEMO_ID)) {
+  db.insertMeal({
+    id: MAY22_DEMO_ID,
+    createdAt: "2026-05-22T13:00:00+05:30",
+    date: "2026-05-22",
+    type: "Lunch",
+    name: "Lemon Chicken Breast Wrap with Hummus",
+    transcript: "",
+    ingredients: [],
+    totals: { calories: 1245, protein: 92, carbs: 77, fat: 39, fiber: 0 },
+    bookmarked: false,
+    followUps: []
+  });
+}
+
 const MEAL_PARSE_SCHEMA = {
   type: "object",
   description: "Editable confirmation payload for one meal log.",
