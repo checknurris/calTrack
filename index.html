@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MacroFlow</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-stage">
+      <section class="phone-app">
+        <div class="status-bar">
+          <span>9:27</span>
+          <div class="status-date">
+            <span id="todayDayLabel">Thursday</span>
+            <strong id="todayDateLabel">21 May 2026</strong>
+          </div>
+        </div>
+
+        <section class="screen active" data-screen="log">
+          <div class="screen-header hero-header">
+            <h1>Tell me<br />about your meal</h1>
+          </div>
+
+          <div class="voice-hero">
+            <div class="holo-orbit"></div>
+            <button id="voiceButton" class="voice-button" type="button" aria-label="Start voice logging">
+              <span class="mic-glyph"></span>
+            </button>
+          </div>
+
+          <div class="voice-actions">
+            <button id="manualToggleButton" class="manual-chip" type="button">Enter with text</button>
+            <span id="voiceStatus" class="voice-status">Voice ready</span>
+          </div>
+
+          <div id="transcriptShell" class="transcript-shell hidden">
+            <div class="transcript-header">
+              <span id="composerModeLabel">AI speech to text</span>
+              <button id="editTranscriptButton" class="icon-button" type="button" aria-label="Edit transcript">
+                <span class="edit-icon"></span>
+              </button>
+            </div>
+            <textarea
+              id="mealTranscript"
+              class="transcript-box"
+              rows="5"
+              placeholder="Speak your meal, brands, packet names, and grams."
+            ></textarea>
+            <div class="transcript-footer">
+              <span id="parseStatus">Nothing structured yet</span>
+              <button id="saveLogButton" class="primary-chip" type="button">Save log</button>
+            </div>
+          </div>
+
+          <div id="questionPanel" class="question-panel hidden">
+            <div class="transcript-header">
+              <span>Important questions</span>
+              <button id="skipQuestionsButton" class="secondary-chip" type="button">Skip for now</button>
+            </div>
+            <div id="questionList" class="question-list"></div>
+          </div>
+
+          <div class="day-log-card">
+            <div class="card-head">
+              <h2>Today's logged meals</h2>
+              <span id="todaySummaryPill" class="summary-pill">Log now to unlock data</span>
+            </div>
+            <div id="todayMealList" class="today-meal-list"></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="calendar">
+          <div class="screen-header">
+            <h1 id="calendarScreenTitle">Monthly Calendar</h1>
+          </div>
+
+          <div id="weekStrip" class="week-strip"></div>
+
+          <div class="calendar-card">
+            <div class="calendar-top">
+              <strong id="calendarHeaderLabel">March 2026</strong>
+              <div class="calendar-arrows">
+                <button id="prevRangeButton" class="nav-arrow" type="button" aria-label="Previous range">‹</button>
+                <button id="nextRangeButton" class="nav-arrow" type="button" aria-label="Next range">›</button>
+              </div>
+            </div>
+
+            <div class="weekday-row" id="weekdayRow"></div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+
+            <div id="dayDetailCard" class="day-detail-card">
+              <div class="macro-line">
+                <strong id="detailCalories">0 kcal</strong>
+              </div>
+              <div class="macro-line">
+                <strong id="detailProtein">0g protein</strong>
+              </div>
+              <div id="detailMeals" class="detail-meals"></div>
+              <div id="selectedDayActions" class="selected-day-actions">
+                <button id="logSelectedDayButton" class="tiny-chip log-selected-chip" type="button">Log for this day</button>
+                <button id="editSelectedDayButton" class="tiny-chip hidden" type="button">Edit log</button>
+                <button id="deleteSelectedDayButton" class="tiny-chip hidden" type="button">Remove log</button>
+                <button id="bookmarkSelectedDayButton" class="tiny-chip hidden" type="button">Bookmark</button>
+              </div>
+              <div id="selectedDayComposer" class="transcript-shell hidden calendar-composer">
+                <div class="transcript-header">
+                  <span id="selectedDayComposerLabel">Log for selected day</span>
+                </div>
+                <div class="composer-actions">
+                  <button id="selectedDayVoiceButton" class="manual-chip" type="button">Log by voice</button>
+                  <button id="selectedDayManualButton" class="manual-chip" type="button">Enter with text</button>
+                </div>
+                <textarea
+                  id="selectedDayTranscript"
+                  class="transcript-box"
+                  rows="4"
+                  placeholder="Type or paste a log for this selected date."
+                ></textarea>
+                <div class="transcript-footer">
+                  <span id="selectedDayStatus">Nothing structured yet</span>
+                  <button id="saveSelectedDayLogButton" class="primary-chip" type="button">Save log</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="saved">
+          <div class="screen-header">
+            <h1>Your saved meals</h1>
+          </div>
+
+          <div class="saved-shell">
+            <div id="savedMealsList" class="saved-meals-list"></div>
+          </div>
+        </section>
+
+        <nav class="bottom-nav" aria-label="Primary">
+          <button class="nav-item" data-tab="calendar" type="button" aria-label="Calendar">
+            <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <rect class="nav-outline" x="3.5" y="5" width="17" height="15" rx="4"></rect>
+              <line class="nav-outline" x1="7.5" y1="3.5" x2="7.5" y2="7"></line>
+              <line class="nav-outline" x1="16.5" y1="3.5" x2="16.5" y2="7"></line>
+              <line class="nav-outline" x1="3.5" y1="9" x2="20.5" y2="9"></line>
+              <rect class="nav-fill-shape" x="3.5" y="5" width="17" height="15" rx="4"></rect>
+              <circle class="nav-fill-cutout" cx="8" cy="12.5" r="1.1"></circle>
+              <circle class="nav-fill-cutout" cx="12" cy="12.5" r="1.1"></circle>
+              <circle class="nav-fill-cutout" cx="16" cy="12.5" r="1.1"></circle>
+              <circle class="nav-fill-cutout" cx="8" cy="16.5" r="1.1"></circle>
+              <circle class="nav-fill-cutout" cx="12" cy="16.5" r="1.1"></circle>
+              <circle class="nav-fill-cutout" cx="16" cy="16.5" r="1.1"></circle>
+            </svg>
+          </button>
+          <button class="nav-item active" data-tab="log" type="button" aria-label="Log meal">
+            <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path class="nav-outline" d="M12 3.8a3.2 3.2 0 0 1 3.2 3.2v4.7a3.2 3.2 0 1 1-6.4 0V7a3.2 3.2 0 0 1 3.2-3.2Z"></path>
+              <path class="nav-outline" d="M6.8 10.9v.6a5.2 5.2 0 1 0 10.4 0v-.6"></path>
+              <line class="nav-outline" x1="12" y1="17.2" x2="12" y2="20"></line>
+              <line class="nav-outline" x1="9.2" y1="20" x2="14.8" y2="20"></line>
+              <path class="nav-fill-shape" d="M12 3.8a3.2 3.2 0 0 1 3.2 3.2v4.7a3.2 3.2 0 1 1-6.4 0V7A3.2 3.2 0 0 1 12 3.8Z"></path>
+              <path class="nav-fill-shape" d="M7.8 11.2a4.2 4.2 0 1 0 8.4 0v-.3h1a5.2 5.2 0 1 1-10.4 0h1v.3Z"></path>
+              <rect class="nav-fill-shape" x="11.1" y="17" width="1.8" height="3"></rect>
+              <rect class="nav-fill-shape" x="8.8" y="19.2" width="6.4" height="1.6" rx="0.8"></rect>
+            </svg>
+          </button>
+          <button class="nav-item" data-tab="saved" type="button" aria-label="Saved meals">
+            <svg class="nav-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path class="nav-outline" d="M7 4.5h10a2 2 0 0 1 2 2v12.8l-7-3-7 3V6.5a2 2 0 0 1 2-2Z"></path>
+              <path class="nav-fill-shape" d="M7 4.5h10a2 2 0 0 1 2 2v12.8l-7-3-7 3V6.5a2 2 0 0 1 2-2Z"></path>
+              <path class="nav-fill-cutout" d="m12 8.1 1 2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3Z"></path>
+            </svg>
+          </button>
+        </nav>
+      </section>
+    </main>
+
+    <div id="mealDetailModal" class="modal-shell hidden">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <div class="modal-card">
+        <div class="transcript-header">
+          <span id="modalMealTitle">Meal detail</span>
+          <button id="closeMealModalButton" class="icon-button" type="button" aria-label="Close meal detail">
+            <span>×</span>
+          </button>
+        </div>
+        <div id="modalMealBody" class="modal-body"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

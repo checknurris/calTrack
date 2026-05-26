@@ -1,0 +1,5 @@
+node_modules/
+.env
+caltrack.db
+caltrack.db-shm
+caltrack.db-wal
